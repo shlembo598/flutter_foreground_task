@@ -132,11 +132,20 @@ public class SwiftFlutterForegroundTaskPlugin: NSObject, FlutterPlugin {
   
   // ============== Background App Refresh ==============
   public static var refreshIdentifier: String = "com.pravera.flutter_foreground_task.refresh"
+  private static var isAppRefreshRegistered = false
 
   @available(iOS 13.0, *)
   private static func registerAppRefresh() {
-    BGTaskScheduler.shared.register(forTaskWithIdentifier: refreshIdentifier, using: nil) { task in
+    guard !isAppRefreshRegistered else {
+      return
+    }
+
+    let isRegistered = BGTaskScheduler.shared.register(forTaskWithIdentifier: refreshIdentifier, using: nil) { task in
       handleAppRefresh(task: task as! BGAppRefreshTask)
+    }
+
+    if isRegistered {
+      isAppRefreshRegistered = true
     }
   }
   
